@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-Lab timeline</title>
+<meta name="claude:search" content="A month-by-month timeline of the Tyrrell Lab at UAB since it opened in 2022. Each person is a row with colored bars for their time in the lab, colored by role, with markers for their papers, grants and milestones. Click a person to list their accomplishments, filter by role, or show only current members. Styled like a paper lab notebook in black and red.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3efe4,#16140f);--surface:light-dark(#fff,#1f1c16);--ink:light-dark(#222,#ece6d8);--strong:light-dark(#111,#fff);
+  --muted:light-dark(#6d675b,#a59d8c);--line:light-dark(#e6e0d2,#332e26);--line2:light-dark(#bdb5a1,#514a3d);
+  --red:light-dark(#c0392b,#ff8a70);--tint:light-dark(#f6f2e8,#24211a);
+  --pi:light-dark(#1b1b1b,#e8e1d0);--staff:light-dark(#2f6f6a,#5fb3aa);--postdoc:light-dark(#8e3b6b,#d47fae);
+  --phd:light-dark(#2b4c8c,#7c9ee6);--msc:light-dark(#c77a1f,#e9a556);--tech:light-dark(#7a7262,#b3aa96);
+  --rot:light-dark(#d4a72c,#e6c25a);--ug:light-dark(#4f8a4a,#86c47f);--hs:light-dark(#c0392b,#ff8a70);
+  --paper:light-dark(#111,#fff);--fund:light-dark(#c0392b,#ff8a70);--mile:light-dark(#2b4c8c,#9db6f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;overflow-x:clip}
+header{text-align:center;padding:2.2rem 16px 1.2rem;border-bottom:1px solid var(--line2)}
+.logo{display:inline-block;text-align:left;font:500 clamp(5px,1.6vw,12px)/1.15 'IBM Plex Mono',Menlo,monospace;white-space:pre;color:var(--strong);margin:0 0 .8rem;overflow:hidden;max-width:100%}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sub{margin:0;font-size:1rem}.tag{margin:.2rem 0 0;color:var(--muted);font-size:.9rem}
+main{max-width:1240px;margin:0 auto;padding:1.4rem 16px 3rem}
+.stats{display:flex;flex-wrap:wrap;gap:10px 34px;margin:0 0 1.2rem}
+.stats b{display:block;font-size:2.2rem;line-height:1.05;color:var(--strong);font-weight:600}
+.stats span{color:var(--muted);font-size:.9rem}
+.key{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 .6rem;align-items:center}
+.key button{font:inherit;font-size:.82rem;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 10px;border:1px solid var(--line2);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.key button i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.key button[data-r][aria-pressed=false]{opacity:.38}
+.key .reset{border-color:transparent;background:none;color:var(--red)}
+.key .cur{margin-left:auto;font-weight:500}
+.key .cur b{width:30px;height:18px;border-radius:9px;background:var(--line2);position:relative}
+.key .cur b::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);transition:left .15s}
+.key .cur[aria-pressed=true] b{background:var(--red)}.key .cur[aria-pressed=true] b::after{left:14px}
+button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.marks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 1rem;color:var(--muted);font-size:.85rem;align-items:center}
+.marks span{display:inline-flex;align-items:center;gap:6px}
+.m{display:inline-block;width:11px;height:11px;flex:none}
+.m.paper{border-radius:50%;background:var(--paper)}
+.m.preprint{border-radius:50%;border:2px solid var(--paper)}
+.m.funding{background:var(--fund);transform:rotate(45deg) scale(.85)}
+.m.milestone,.m.award{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid var(--mile)}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.07);padding:6px 14px 14px}
+.row{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line)}
+.row.p{cursor:pointer}.row.p:hover{background:var(--tint)}
+.who{font:inherit;text-align:left;background:none;border:0;color:var(--strong);padding:6px 10px 6px 0;line-height:1.25;font-weight:500;font-size:.95rem;cursor:pointer}
+.who small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.who .n{color:var(--red);font-weight:600;font-size:.75rem;margin-left:4px}
+.track{position:relative;height:46px}
+.grid{position:absolute;inset:0;pointer-events:none}
+.grid i{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line2);opacity:.55}
+.bar{position:absolute;top:22px;height:16px;border-radius:3px;background:var(--c);color:#fff;font-size:.7rem;line-height:16px;padding:0 6px;white-space:nowrap;overflow:hidden}
+.bar.light{color:#1b1b1b}
+.track .m{position:absolute;top:5px;transform:translateX(-50%)}
+.track .m.funding{transform:translateX(-50%) rotate(45deg) scale(.85)}
+.next{position:absolute;top:22px;line-height:16px;font-size:.78rem;color:var(--muted);white-space:nowrap;padding-left:6px}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--red);pointer-events:none}
+.head .track{height:28px}
+.yr{position:absolute;top:4px;font:500 .8rem 'IBM Plex Mono',monospace;color:var(--muted);padding-left:5px}
+.det{grid-column:1/-1;padding:4px 0 14px 0;cursor:default}
+.det ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.det li{display:grid;grid-template-columns:16px 76px minmax(0,1fr);gap:8px;align-items:baseline;font-size:.92rem}
+.det li .m{position:relative;top:1px}
+.det time{color:var(--muted);font:500 .8rem 'IBM Plex Mono',monospace}
+.det a{color:var(--strong);text-decoration-color:var(--red)}
+.det em{display:block;font-style:normal;color:var(--muted);font-size:.84rem}
+.det p{margin:0;color:var(--muted);font-size:.9rem}
+.note{color:var(--muted);font-size:.85rem;margin:1rem 0 0}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,112px) minmax(0,1fr)}.who{font-size:.8rem}.who small{display:none}.bar{font-size:0;padding:0}.next{display:none}.stats b{font-size:1.7rem}.yr{font-size:.65rem;padding-left:2px}.det li{grid-template-columns:14px 64px minmax(0,1fr);font-size:.85rem}}
+</style>
+</head>
+<body>
+<header>
+<h1>T-Lab timeline</h1>
+<pre class="logo" aria-hidden="true">    ████████╗      ██╗      █████╗ ██████╗
+    ╚══██╔══╝      ██║     ██╔══██╗██╔══██╗
+       ██║   █████╗██║     ███████║██████╔╝
+       ██║   ╚════╝██║     ██╔══██║██╔══██╗
+       ██║         ███████╗██║  ██║██████╔╝
+       ╚═╝         ╚══════╝╚═╝  ╚═╝╚═════╝</pre>
+<p class="sub">The Tyrrell Lab timeline</p>
+<p class="tag">Who was in the lab, when, what they accomplished, and where they went next</p>
+</header>
+<main>
+<div class="stats" id="stats"></div>
+<div class="key" id="key" role="group" aria-label="Filters"></div>
+<div class="marks">
+  <span><i class="m paper"></i>Paper (first or last author)</span>
+  <span><i class="m preprint"></i>Preprint</span>
+  <span><i class="m funding"></i>Grant or fellowship</span>
+  <span><i class="m milestone"></i>Milestone or award</span>
+</div>
+<div class="chart" id="chart"><p class="note">Loading…</p></div>
+<p class="note">Click a name to see that person's papers, grants and milestones. The red line is today.</p>
+</main>
+<script>
+{
+const START = [2022, 8], END = [2027, 12];
+const ROLES = {
+  "Principal Investigator": "--pi", "Staff Scientist": "--staff", "Postdoc": "--postdoc",
+  "PhD Student": "--phd", "MSc Student": "--msc", "Technician": "--tech",
+  "Rotation Student": "--rot", "Undergraduate": "--ug", "High School": "--hs"
+};
+const LIGHT = new Set(["Rotation Student"]);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const idx = (y, m) => (y - START[0]) * 12 + (m - START[1]);
+const TOTAL = idx(END[0], END[1]) + 1;
+const ym = s => s.split("-").map(Number);
+const pct = i => (Math.max(0, Math.min(TOTAL, i)) / TOTAL * 100).toFixed(3) + "%";
+const today = new Date();
+const nowI = idx(today.getFullYear(), today.getMonth() + 1) + today.getDate() / 31;
+const nowYM = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+const fmt = d => { if (!d) return "—"; const [y, m] = ym(d); return `${MON[m - 1]} ${y}`; };
+
+let PEOPLE = [];
+const shown = new Set(Object.keys(ROLES));
+let onlyCur = false;
+const open = new Set();
+
+const grid = (() => {
+  let h = '<div class="grid">';
+  for (let y = START[0] + 1; y <= END[0]; y++) h += `<i style="left:${pct(idx(y, 1))}"></i>`;
+  return h + "</div>";
+})();
+const nowLine = `<div class="now" style="left:${pct(nowI)}"></div>`;
+const roleOf = p => p.spans[p.spans.length - 1].role;
+const startOf = p => p.spans[0].start;
+
+function rowHtml(p, k) {
+  const bars = p.spans.map(s => {
+    const a = idx(...ym(s.start)), b = idx(...ym(s.end || nowYM)) + 1;
+    return `<div class="bar${LIGHT.has(s.role) ? " light" : ""}" style="--c:var(${ROLES[s.role]});left:${pct(a)};width:calc(${pct(b)} - ${pct(a)} - 2px)" title="${esc(s.role)}: ${fmt(s.start)} – ${s.end ? fmt(s.end) : "now"}">${esc(s.role)}</div>`;
+  }).join("");
+  const marks = p.items.filter(it => it.date).map(it =>
+    `<i class="m ${esc(it.kind)}" style="left:${pct(idx(...ym(it.date)) + .5)}" title="${esc(fmt(it.date) + ": " + it.title)}"></i>`).join("");
+  const last = p.spans[p.spans.length - 1];
+  const nx = p.next ? `<div class="next" style="left:${pct(idx(...ym(last.end || nowYM)) + 1)}">→ ${esc(p.next)}</div>` : "";
+  const n = p.items.length ? `<span class="n">${p.items.length}</span>` : "";
+  const isOpen = open.has(p.name);
+  let det = "";
+  if (isOpen) {
+    const items = [...p.items].sort((a, b) => (b.date || "9999").localeCompare(a.date || "9999"));
+    det = `<div class="det">` + (items.length ? "<ol>" + items.map(it => {
+      const t = it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>` : esc(it.title);
+      return `<li><i class="m ${esc(it.kind)}"></i><time>${esc(fmt(it.date))}</time><div>${t}${it.detail ? `<em>${esc(it.detail)}</em>` : ""}</div></li>`;
+    }).join("") + "</ol>" : "<p>Nothing listed yet.</p>") + "</div>";
+  }
+  return `<div class="row p" data-k="${k}"><button type="button" class="who" aria-expanded="${isOpen}">${esc(p.name)}${n}<small>${esc(roleOf(p))}</small></button><div class="track">${grid}${bars}${marks}${nx}${nowLine}</div>${det}</div>`;
+}
+
+let VIS = [];
+function draw() {
+  VIS = PEOPLE.filter(p => p.spans.some(s => shown.has(s.role)) && (!onlyCur || p.current))
+    .sort((a, b) => startOf(a).localeCompare(startOf(b)));
+  let years = "";
+  for (let y = START[0]; y <= END[0]; y++) years += `<span class="yr" style="left:${pct(Math.max(0, idx(y, 1)))}">${y}</span>`;
+  const head = `<div class="row head"><div></div><div class="track">${years}</div></div>`;
+  document.getElementById("chart").innerHTML = head + VIS.map(rowHtml).join("");
+}
+
+document.getElementById("chart").addEventListener("click", e => {
+  if (e.target.closest("a") || e.target.closest(".det")) return;
+  const r = e.target.closest(".row.p");
+  if (!r) return;
+  const name = VIS[+r.dataset.k].name;
+  open.has(name) ? open.delete(name) : open.add(name);
+  draw();
+});
+
+function setup() {
+  const curN = PEOPLE.filter(p => p.current).length;
+  const papers = new Set(PEOPLE.flatMap(p => p.items.filter(i => i.kind === "paper").map(i => i.url))).size;
+  const funding = PEOPLE.flatMap(p => p.items.filter(i => i.kind === "funding")).length;
+  document.getElementById("stats").innerHTML =
+    `<div><b>${PEOPLE.length}</b><span>people since the lab opened</span></div>` +
+    `<div><b>${curN}</b><span>in the lab now</span></div>` +
+    `<div><b>${papers}</b><span>papers led by lab members</span></div>` +
+    `<div><b>${funding}</b><span>grants and fellowships</span></div>`;
+  const used = Object.keys(ROLES).filter(r => PEOPLE.some(p => p.spans.some(s => s.role === r)));
+  const key = document.getElementById("key");
+  key.innerHTML = used.map(r => `<button type="button" aria-pressed="true" data-r="${esc(r)}" style="--c:var(${ROLES[r]})"><i></i>${esc(r)}</button>`).join("") +
+    `<button type="button" class="reset" id="all">Show all</button>` +
+    `<button type="button" class="cur" id="cur" aria-pressed="false"><b></b>Current members only</button>`;
+  key.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "cur") { onlyCur = !onlyCur; b.setAttribute("aria-pressed", onlyCur); draw(); return; }
+    if (b.id === "all") { used.forEach(r => shown.add(r)); onlyCur = false; key.querySelector("#cur").setAttribute("aria-pressed", false); }
+    else {
+      const r = b.dataset.r;
+      if (used.every(x => shown.has(x))) { shown.clear(); shown.add(r); }
+      else if (shown.has(r)) { shown.delete(r); if (!used.some(x => shown.has(x))) used.forEach(x => shown.add(x)); }
+      else shown.add(r);
+    }
+    key.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", shown.has(x.dataset.r)));
+    draw();
+  });
+  draw();
+}
+
+addEventListener("claude:export", e => e.detail.setRows("#chart", PEOPLE.map(p => ({
+  Name: p.name, Role: roleOf(p), Status: p.current ? "Current" : "Alumni",
+  Time: p.spans.map(s => `${s.role} ${fmt(s.start)}–${s.end ? fmt(s.end) : "now"}`).join("; "),
+  Accomplishments: p.items.map(i => `${fmt(i.date)} ${i.title}`).join("; "), "Went on to": p.next
+}))));
+
+fetch("people.json").then(r => r.json()).then(d => { PEOPLE = d; setup(); })
+  .catch(() => { document.getElementById("chart").innerHTML = '<p class="note">Could not load people.json.</p>'; });
+}
+</script>
+</body>
+</html>
