@@ -50,7 +50,6 @@ button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .row.p{cursor:pointer}.row.p:hover{background:var(--tint)}
 .who{font:inherit;text-align:left;background:none;border:0;color:var(--strong);padding:6px 10px 6px 0;line-height:1.25;font-weight:500;font-size:.95rem;cursor:pointer}
 .who small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
-.who .n{color:var(--red);font-weight:600;font-size:.75rem;margin-left:4px}
 .track{position:relative;height:46px}
 .grid{position:absolute;inset:0;pointer-events:none}
 .grid i{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line2);opacity:.55}
@@ -141,7 +140,6 @@ function rowHtml(p, k) {
     `<i class="m ${esc(it.kind)}" style="left:${pct(idx(...ym(it.date)) + .5)}" title="${esc(fmt(it.date) + ": " + it.title)}"></i>`).join("");
   const last = p.spans[p.spans.length - 1];
   const nx = p.next ? `<div class="next" style="left:${pct(idx(...ym(last.end || nowYM)) + 1)}">→ ${esc(p.next)}</div>` : "";
-  const n = p.items.length ? `<span class="n">${p.items.length}</span>` : "";
   const isOpen = open.has(p.name);
   let det = "";
   if (isOpen) {
@@ -151,7 +149,7 @@ function rowHtml(p, k) {
       return `<li><i class="m ${esc(it.kind)}"></i><time>${esc(fmt(it.date))}</time><div>${t}${it.detail ? `<em>${esc(it.detail)}</em>` : ""}</div></li>`;
     }).join("") + "</ol>" : "<p>Nothing listed yet.</p>") + "</div>";
   }
-  return `<div class="row p" data-k="${k}"><button type="button" class="who" aria-expanded="${isOpen}">${esc(p.name)}${n}<small>${esc(roleOf(p))}</small></button><div class="track">${grid}${bars}${marks}${nx}${nowLine}</div>${det}</div>`;
+  return `<div class="row p" data-k="${k}"><button type="button" class="who" aria-expanded="${isOpen}">${esc(p.name)}<small>${esc(roleOf(p))}</small></button><div class="track">${grid}${bars}${marks}${nx}${nowLine}</div>${det}</div>`;
 }
 
 let VIS = [];
